@@ -1,0 +1,29 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Demo CLI: compare two documents three ways.
+#
+# Usage:
+#   bin/compare doc_a.txt doc_b.txt
+
+$LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+require "edit_distance"
+require "jaccard"
+require "rabin_karp"
+
+if ARGV.size != 2
+  warn "Usage: bin/compare <file_a> <file_b>"
+  exit 1
+end
+
+a = File.read(ARGV[0])
+b = File.read(ARGV[1])
+
+puts "Edit distance:        #{EditDistance.distance(a, b)}"
+puts "Edit similarity:      #{EditDistance.similarity(a, b).round(4)}"
+puts "Jaccard similarity:   #{Jaccard.similarity(a, b).round(4)}"
+
+# Find shared phrases (length 20+)
+candidates = a.scan(/.{20,40}/).first(5)
+matches = candidates.select { |c| RabinKarp.find_first(b, c) }
+puts "Shared phrases (20+): #{matches.size} found"
